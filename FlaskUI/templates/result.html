@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroScan — Result</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1321;
+    --surface2: #111827;
+    --border: rgba(99,179,237,0.12);
+    --accent: #63b3ed;
+    --accent2: #90cdf4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+
+    --benign-color: #68d391;
+    --benign-glow: rgba(104,211,145,0.15);
+    --malignant-color: #fc8181;
+    --malignant-glow: rgba(252,129,129,0.15);
+    --notumor-color: #63b3ed;
+    --notumor-glow: rgba(99,179,237,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(99,179,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,179,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(99,179,237,0.08);
+    border: 1px solid rgba(99,179,237,0.2);
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), #b794f4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Result card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(99,179,237,0.4), transparent);
+  }
+
+  /* Diagnosis banner */
+  .diagnosis-banner {
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .diagnosis-icon {
+    width: 68px; height: 68px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 2rem;
+    border: 1px solid;
+    animation: iconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+  }
+
+  @keyframes iconPop {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .diagnosis-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    color: var(--muted);
+  }
+
+  .diagnosis-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    animation: fadeUp 0.5s ease 0.4s both;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .stat-cell {
+    background: var(--surface);
+    padding: 1.2rem 1.5rem;
+    animation: fadeIn 0.5s ease both;
+  }
+
+  .stat-cell:nth-child(1) { animation-delay: 0.5s; }
+  .stat-cell:nth-child(2) { animation-delay: 0.6s; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: capitalize;
+  }
+
+  /* Confidence bar section */
+  .confidence-section {
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+    animation: fadeIn 0.5s ease 0.7s both;
+  }
+
+  .conf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .conf-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .conf-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .bar-track {
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    width: 0%;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1) 0.8s;
+  }
+
+  /* Warning notice */
+  .notice {
+    margin: 1.5rem;
+    padding: 0.85rem 1rem;
+    background: rgba(251,191,36,0.05);
+    border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 10px;
+    font-size: 0.68rem;
+    color: #fbbf24;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    animation: fadeIn 0.5s ease 0.9s both;
+  }
+
+  .notice svg {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    stroke: #fbbf24;
+  }
+
+  /* Action button */
+  .btn {
+    display: block;
+    margin: 0 1.5rem 1.5rem;
+    padding: 0.9rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: all 0.25s ease;
+    animation: fadeIn 0.5s ease 1s both;
+  }
+
+  .btn:hover {
+    background: rgba(99,179,237,0.08);
+    border-color: rgba(99,179,237,0.3);
+    transform: translateY(-1px);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Color themes per result */
+  body.malignant .diagnosis-icon {
+    background: var(--malignant-glow);
+    border-color: rgba(252,129,129,0.3);
+    box-shadow: 0 0 40px var(--malignant-glow);
+  }
+  body.malignant .diagnosis-value { color: var(--malignant-color); }
+  body.malignant .conf-pct { color: var(--malignant-color); }
+  body.malignant .bar-fill { background: linear-gradient(90deg, #f56565, #fc8181); }
+
+  body.benign .diagnosis-icon {
+    background: var(--benign-glow);
+    border-color: rgba(104,211,145,0.3);
+    box-shadow: 0 0 40px var(--benign-glow);
+  }
+  body.benign .diagnosis-value { color: var(--benign-color); }
+  body.benign .conf-pct { color: var(--benign-color); }
+  body.benign .bar-fill { background: linear-gradient(90deg, #48bb78, #68d391); }
+
+  body.notumor .diagnosis-icon {
+    background: var(--notumor-glow);
+    border-color: rgba(99,179,237,0.3);
+    box-shadow: 0 0 40px var(--notumor-glow);
+  }
+  body.notumor .diagnosis-value { color: var(--notumor-color); }
+  body.notumor .conf-pct { color: var(--notumor-color); }
+  body.notumor .bar-fill { background: linear-gradient(90deg, #4299e1, #63b3ed); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="badge">Scan Complete</div>
+    <h1>Analysis <span>Result</span></h1>
+  </div>
+
+  <div class="card">
+
+    <div class="diagnosis-banner">
+      <div class="diagnosis-icon" id="diagIcon"></div>
+      <div class="diagnosis-label">Diagnosis</div>
+      <div class="diagnosis-value">{{ result.result }}</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <div class="stat-label">Detected Class</div>
+        <div class="stat-value">{{ result.predicted_class }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Model</div>
+        <div class="stat-value">CNN v1</div>
+      </div>
+    </div>
+
+    <div class="confidence-section">
+      <div class="conf-header">
+        <span class="conf-label">Confidence Score</span>
+        <span class="conf-pct" id="confPct">—</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+      </svg>
+      This result is AI-generated and intended for research purposes only. Consult a qualified medical professional for clinical diagnosis.
+    </div>
+
+    <a href="/" class="btn">← Analyse Another Image</a>
+
+  </div>
+
+  <div class="footer">NeuroScan · Brain Tumor Detection · Research Use Only</div>
+
+</div>
+
+<script>
+  // Read result from Jinja-rendered value
+  const rawResult = "{{ result.result }}".toLowerCase();
+  const rawConf   = parseFloat("{{ result.confidence }}");
+  const rawClass  = "{{ result.predicted_class }}".toLowerCase();
+
+  // Apply body theme class
+  if (rawResult.includes("malignant")) {
+    document.body.classList.add("malignant");
+    document.getElementById("diagIcon").textContent = "⚠️";
+  } else if (rawResult.includes("no tumor")) {
+    document.body.classList.add("notumor");
+    document.getElementById("diagIcon").textContent = "✓";
+  } else {
+    document.body.classList.add("benign");
+    document.getElementById("diagIcon").textContent = "◎";
+  }
+
+  // Confidence bar
+  const pct = Math.round(rawConf * 100);
+  document.getElementById("confPct").textContent = pct + "%";
+  setTimeout(() => {
+    document.getElementById("barFill").style.width = pct + "%";
+  }, 100);
+</script>
+
+</body>
+</html>
